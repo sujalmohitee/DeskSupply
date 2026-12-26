@@ -1,0 +1,28 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes: [db:/data/db]
+  store:
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /app
+    volumes: [./store-api:/app, m2:/root/.m2]
+    command: mvn -q spring-boot:run
+    environment:
+      MONGO_URL: mongodb://mongo/shop
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+    depends_on: [mongo]
+  catalog:
+    image: node:22-alpine
+    working_dir: /app
+    volumes: [./catalog-api:/app, /app/node_modules]
+    command: sh -c "npm install && node server.js"
+    environment: { MONGO_URL: "mongodb://mongo/shop" }
+    depends_on: [mongo]
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    volumes: [./web:/app, /app/node_modules]
+    command: sh -c "npm install && npm run dev"
+    environment: { STORE_URL: "http://store:8080", CATALOG_URL: "http://catalog:4000" }
+    ports: ["3001:3000"]
+volumes: { db: {}, m2: {} }
