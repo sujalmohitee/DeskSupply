@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: desk-supply-store          # Spring Boot: auth, orders, payments
+    runtime: docker
+    rootDir: store-api
+    plan: free
+    region: singapore
+    envVars:
+      - key: MONGO_URL
+        sync: false                  # you paste the Atlas connection string in the Render dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JAVA_TOOL_OPTIONS       # keep the JVM inside the free 512 MB instance
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+
+  - type: web
+    name: desk-supply-catalog        # Fastify: search, recommendations
+    runtime: docker
+    rootDir: catalog-api
+    plan: free
+    region: singapore
+    envVars:
+      - key: MONGO_URL
+        sync: false
